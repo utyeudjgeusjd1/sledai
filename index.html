@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d28d9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="狼疮评估">
+<title>SLEDAI-2000 狼疮活动度评估</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236d28d9'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white'%3E🦋%3C/text%3E%3C/svg%3E">
+<style>
+  .app{
+    --p:#6d28d9; --p2:#8b5cf6; --pl:#f3effe;
+    --bg:#f5f4fa; --card:#ffffff; --line:#ebe8f3;
+    --tx:#1f1b2e; --mute:#6b6880; --faint:#a19eb3;
+    --g:#16a34a; --gl:#e7f7ec; --y:#ca8a04; --yl:#fdf6dc;
+    --o:#ea580c; --ol:#fdeee4; --r:#dc2626; --rl:#fde8e8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:15px;line-height:1.5}
+  .app{max-width:560px;margin:0 auto;background:var(--bg);color:var(--tx);min-height:100vh;position:relative;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input,select{font:inherit;color:var(--tx)}
+  [hidden]{display:none!important}
+
+  /* header */
+  .hero{background:linear-gradient(135deg,#5b21b6 0%,#7c3aed 55%,#a78bfa 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 54px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px}
+  .hero p{margin:4px 0 0;font-size:13px;opacity:.85}
+  .hero .badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;font-size:12px}
+  .wrap{padding:0 14px;margin-top:-38px;position:relative;z-index:1}
+
+  .card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(60,30,120,.06);margin-bottom:12px;overflow:hidden}
+  .card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:10px}
+  .card-h .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+  .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--pl);flex:none}
+  .sub{font-size:12px;color:var(--mute);font-weight:400}
+  .chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--pl);color:var(--p);white-space:nowrap;font-weight:600}
+  .chip.zero{background:#f1f0f5;color:var(--faint);font-weight:400}
+
+  /* patient form */
+  .form{padding:0 16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form label{display:block;font-size:12px;color:var(--mute)}
+  .form input,.form select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfaff;outline:none;font-size:14px;appearance:none;-webkit-appearance:none}
+  .form input:focus,.form select:focus{border-color:var(--p2);background:#fff}
+  .form .full{grid-column:1/-1}
+  .toggle-h{width:100%;text-align:left}
+  .caret{transition:transform .2s;color:var(--faint);font-size:12px}
+  .collapsed .caret{transform:rotate(-90deg)}
+
+  /* items */
+  .item{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 16px;border-top:1px solid var(--line);transition:background .15s}
+  .item:active{background:#faf8ff}
+  .item .m{flex:1;min-width:0}
+  .item .nm{font-weight:600;font-size:15px}
+  .item .en{font-size:12px;color:var(--faint);font-weight:400;margin-left:4px}
+  .item .ds{font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.45}
+  .item .r{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+  .w{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px}
+  .w8{background:var(--rl);color:var(--r)} .w4{background:var(--ol);color:var(--o)}
+  .w2{background:var(--yl);color:#a16207} .w1{background:var(--gl);color:var(--g)}
+  .sw{width:46px;height:28px;border-radius:999px;background:#e4e2ec;position:relative;transition:background .2s}
+  .sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+  .item.on{background:#faf7ff}
+  .item.on .sw{background:var(--p)}
+  .item.on .sw:after{left:21px}
+  .item.on .nm{color:var(--p)}
+
+  .notice{display:flex;gap:10px;padding:12px 14px;background:#fff;border-radius:14px;font-size:12.5px;color:var(--mute);margin-bottom:12px;box-shadow:0 2px 10px rgba(60,30,120,.05)}
+  .notice b{color:var(--tx)}
+
+  /* score bar */
+  .scorebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:540px;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(60,30,120,.18);display:flex;align-items:center;padding:10px 10px 10px 14px;gap:12px;z-index:20}
+  .sb-num{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;flex:none;transition:background .25s}
+  .sb-info{flex:1;min-width:0}
+  .sb-l{font-weight:700;font-size:15px}
+  .sb-s{font-size:12px;color:var(--mute)}
+  .btn{background:var(--p);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap}
+  .btn:active{opacity:.85}
+  .btn.ghost{background:var(--pl);color:var(--p)}
+  .btn.line{background:#fff;color:var(--tx);border:1px solid var(--line)}
+  .btn.danger{background:var(--rl);color:var(--r)}
+
+  /* tabbar */
+  .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:21}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--faint);gap:2px}
+  .tab svg{width:22px;height:22px}
+  .tab.on{color:var(--p);font-weight:600}
+
+  /* sheet */
+  .mask{position:fixed;inset:0;background:rgba(20,10,40,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  .mask.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:560px;max-height:92vh;background:var(--bg);border-radius:22px 22px 0 0;z-index:41;transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  .sheet.show{transform:translate(-50%,0)}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+  .grab{width:40px;height:4px;border-radius:4px;background:#d8d4e6;margin:8px auto 0}
+  .sheet-b{overflow-y:auto;padding:4px 14px calc(16px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .x{width:32px;height:32px;border-radius:50%;background:#ebe8f3;display:grid;place-items:center;font-size:16px;color:var(--mute)}
+
+  .res-top{padding:22px 16px 18px;text-align:center}
+  .ring{width:132px;height:132px;margin:0 auto;position:relative}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .v b{font-size:42px;line-height:1;font-weight:800}
+  .ring .v span{font-size:12px;color:var(--mute);margin-top:4px}
+  .lvl{display:inline-block;margin-top:12px;padding:5px 16px;border-radius:999px;font-weight:700;font-size:17px}
+  .lvl-en{font-size:12px;color:var(--mute);margin-top:4px}
+  .scale{margin:18px 4px 4px;position:relative}
+  .scale .bars{display:flex;gap:3px}
+  .scale .bars div{flex:1;height:10px;border-radius:3px}
+  .scale .lbl{display:flex;font-size:11px;color:var(--mute);margin-top:5px}
+  .scale .lbl span{flex:1;text-align:center}
+  .pin{position:absolute;top:-9px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--tx);transform:translateX(-7px);transition:left .4s}
+  .sec{padding:14px 16px}
+  .sec h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
+  .advice{font-size:14px;line-height:1.6;padding:12px 14px;border-radius:12px}
+  .pos{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px dashed var(--line);font-size:14px}
+  .pos:first-of-type{border-top:0}
+  .pos .s{font-size:12px;color:var(--faint)}
+  .sysbar{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}
+  .sysbar .n{width:112px;flex:none;color:var(--mute);white-space:nowrap}
+  body.lock{overflow:hidden}
+  .sysbar .tr{flex:1;height:8px;background:#f0eef6;border-radius:6px;overflow:hidden}
+  .sysbar .tr i{display:block;height:100%;background:var(--p2);border-radius:6px}
+  .sysbar .pt{width:34px;text-align:right;font-weight:600}
+  .alert{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--rl);color:#991b1b;font-size:13px;line-height:1.5}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+  .actions .btn{text-align:center}
+  .disc{font-size:11.5px;color:var(--faint);text-align:center;line-height:1.6;padding:6px 8px 4px}
+
+  /* history */
+  .hist{padding:4px 0}
+  .hrow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);width:100%;text-align:left}
+  .hrow:first-child{border-top:0}
+  .hnum{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;flex:none}
+  .hm{flex:1;min-width:0}
+  .hm .a{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm .b{font-size:12px;color:var(--mute)}
+  .empty{padding:40px 20px;text-align:center;color:var(--faint);font-size:14px}
+  .empty .e{font-size:40px;margin-bottom:8px}
+  .trend svg{display:block;width:100%;height:auto}
+  .filter{padding:0 16px 12px}
+  .filter select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfaff;font-size:14px}
+
+  /* guide */
+  .g p{margin:0 0 10px;font-size:14px;color:#3a364d;line-height:1.7}
+  .g ul{margin:0 0 10px;padding-left:18px;font-size:14px;color:#3a364d;line-height:1.7}
+  .lvtable{width:100%;border-collapse:collapse;font-size:13px}
+  .lvtable td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+
+  .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);background:rgba(30,20,50,.88);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:all .2s;max-width:80%;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .quick{display:flex;gap:8px;padding:0 0 12px}
+  .quick .btn{flex:1;padding:10px;font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============ 评估页 ============ -->
+  <section id="view-assess">
+    <div class="hero">
+      <h1>SLEDAI-2000 狼疮活动度评估</h1>
+      <p>系统性红斑狼疮疾病活动指数 · 临床评分工具</p>
+      <span class="badge">⏱ 评估时间窗：就诊前 10 天内</span>
+    </div>
+    <div class="wrap">
+      <div class="card" id="patientCard">
+        <button class="card-h toggle-h" id="patientToggle">
+          <span class="t"><span class="ico">👤</span><span>患者信息 <span class="sub">（选填）</span></span></span>
+          <span class="caret">▼</span>
+        </button>
+        <div class="form" id="patientForm">
+          <label>患者姓名<input id="f_name" placeholder="请输入姓名" autocomplete="off"></label>
+          <label>病历/卡号<input id="f_id" placeholder="病历号" autocomplete="off"></label>
+          <label>性别
+            <select id="f_sex"><option value="">请选择</option><option>女</option><option>男</option></select>
+          </label>
+          <label>年龄<input id="f_age" type="number" inputmode="numeric" placeholder="岁" min="0" max="120"></label>
+          <label>评估日期<input id="f_date" type="date"></label>
+          <label>评估人员<input id="f_doc" placeholder="医师姓名" autocomplete="off"></label>
+          <label class="full">诊断依据<input id="f_dx" placeholder="如：2019 EULAR/ACR 分类标准" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div class="notice">
+        <span>💡</span>
+        <span>点击条目即可勾选。<b>新发、复发或持续存在</b>的表现均计分；须排除感染、药物、代谢等非 SLE 因素。</span>
+      </div>
+
+      <div id="systems"></div>
+
+      <div class="quick">
+        <button class="btn line" id="resetBtn">↺ 清空重评</button>
+        <button class="btn" id="resultBtn2">生成评估结果</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 记录页 ============ -->
+  <section id="view-history" hidden>
+    <div class="hero">
+      <h1>评估记录</h1>
+      <p>保存在本机，可追踪病情活动度变化趋势</p>
+    </div>
+    <div class="wrap">
+      <div class="card">
+        <div class="card-h"><span class="t"><span class="ico">📈</span>活动度趋势</span><span class="sub" id="trendCount"></span></div>
+        <div class="filter"><select id="patientFilter"></select></div>
+        <div class="trend" id="trend" style="padding:0 10px 12px"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="t"><span class="ico">🗂</span>历史记录</span>
+          <button class="chip" id="clearHist" style="background:var(--rl);color:var(--r)">清空</button></div>
+        <div class="hist" id="histList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 说明页 ============ -->
+  <section id="view-guide" hidden>
+    <div class="hero">
+      <h1>使用说明与标准</h1>
+      <p>SLEDAI-2000 评分指南与学术说明</p>
+    </div>
+    <div class="wrap g">
+      <div class="card"><div class="sec">
+        <h3>📘 概述</h3>
+        <p>SLEDAI-2000（Systemic Lupus Erythematosus Disease Activity Index 2000）是对 1992 年经典 SLEDAI 的重要改进版本，由加拿大多伦多狼疮诊所等专家修订推出，是国际公认及 2025 中国 SLE 诊疗指南推荐的疾病活动度评估工具。</p>
+      </div></div>
+      <div class="card"><div class="sec">
+        <h3>🔄 核心改进（与 1992 版的区别）</h3>
+        <p>经典 SLEDAI-1992 仅对“新发或复发”的症状计分，忽略了持续存在的活性病变。SLEDAI-2000 允许对<b>持续存在</b>的皮疹、脱发、黏膜溃疡及蛋白尿进行计分，更真实地反映患者的实际疾病负担。</p>
+      </div></div>
+      <div class="card"><div class="sec">
+        <h3>⏱ 评估时间跨度</h3>
+        <p>评估患者在就诊前 <b>10 天内</b>出现的或持续存在的临床表现和实验室异常。</p>
+      </div></div>
+      <div class="card"><div class="sec">
+        <h3>🧮 评分与判定规则</h3>
+        <ul>
+          <li>每一项符合条件的描述记 1 次（符合计 1，不符合计 0）。</li>
+          <li>得分 = 项目权重 × 符合项，总分区间 <b>0 – 105</b> 分。</li>
+          <li>排除因素：须严格排除感染、药物、代谢紊乱、高血压或动脉硬化等非 SLE 因素导致的异常。</li>
+        </ul>
+      </div></div>
+      <div class="card"><div class="sec">
+        <h3>⚖️ 项目权重分类</h3>
+        <ul>
+          <li><span class="w w8">8分</span> 中枢神经系统（惊厥、精神症状、器质性脑病、视觉障碍、颅神经病变、狼疮头痛、脑血管意外）及血管炎</li>
+          <li><span class="w w4">4分</span> 肌肉骨骼（关节炎、肌炎）及肾脏（管型尿、血尿、蛋白尿、脓尿）</li>
+          <li><span class="w w2">2分</span> 皮肤黏膜（皮疹、脱发、黏膜溃疡）、浆膜炎（胸膜炎、心包炎）及免疫学（低补体、抗 dsDNA 升高）</li>
+          <li><span class="w w1">1分</span> 发热（>38℃）及血液学（血小板减少、白细胞减少）</li>
+        </ul>
+      </div></div>
+      <div class="card"><div class="sec">
+        <h3>🎯 病情活动度分级</h3>
+        <table class="lvtable" id="lvTable"></table>
+      </div></div>
+      <p class="disc">本工具依据 SLEDAI-2000 临床评分表设计，仅供专业医务人员辅助评估参考，<br>不能替代医生的临床判断与诊疗决策。</p>
+    </div>
+  </section>
+
+  <!-- 底部得分条 -->
+  <div class="scorebar" id="scorebar">
+    <div class="sb-num" id="sbNum">0</div>
+    <div class="sb-info">
+      <div class="sb-l" id="sbLevel">基本无活动</div>
+      <div class="sb-s" id="sbSub">已勾选 0 项 · 满分 105</div>
+    </div>
+    <button class="btn" id="resultBtn">查看结果</button>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <button class="tab on" data-view="assess">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 12l2 2 4-4"/></svg>评估</button>
+    <button class="tab" data-view="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>记录</button>
+    <button class="tab" data-view="guide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>说明</button>
+  </nav>
+
+  <!-- 结果弹层 -->
+  <div class="mask" id="mask"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><b style="font-size:17px">评估结果</b><button class="x" id="closeSheet">✕</button></div>
+    <div class="sheet-b" id="sheetBody"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  /* ---------------- 数据：来自 SLEDAI-2000 临床评分表 ---------------- */
+  var SYSTEMS = [
+    {k:'cns',  name:'中枢神经系统', icon:'🧠'},
+    {k:'vas',  name:'血管系统',     icon:'🩸'},
+    {k:'msk',  name:'肌肉骨骼系统', icon:'🦴'},
+    {k:'renal',name:'肾脏系统',     icon:'💧'},
+    {k:'skin', name:'皮肤黏膜',     icon:'🌸'},
+    {k:'sero', name:'浆膜炎',       icon:'❤️'},
+    {k:'immu', name:'免疫学异常',   icon:'🧪'},
+    {k:'gen',  name:'全身症状',     icon:'🌡️'},
+    {k:'hem',  name:'血液系统',     icon:'🔬'}
+  ];
+  var ITEMS = [
+    {id:1, s:'cns', n:'惊厥发作', e:'Seizure', w:8, d:'近期发作，须排除代谢、感染或药物影响。'},
+    {id:2, s:'cns', n:'精神症状', e:'Psychosis', w:8, d:'严重认知障碍干扰正常活动（如幻觉、联想散漫），排除尿毒症及药物影响。'},
+    {id:3, s:'cns', n:'器质性脑病', e:'Organic brain syndrome', w:8, d:'精神改变伴定向力/记忆力损害，且伴感知障碍、语言不连贯或失眠/嗜睡。'},
+    {id:4, s:'cns', n:'视觉受损', e:'Visual disturbance', w:8, d:'SLE 视网膜病变（细胞样体、视网膜出血/渗出或视神经炎），排除高血压/感染/药物。'},
+    {id:5, s:'cns', n:'颅神经病变', e:'Cranial nerve disorder', w:8, d:'新发涉及颅神经的感觉或运动神经病变。'},
+    {id:6, s:'cns', n:'狼疮性头痛', e:'Lupus headache', w:8, d:'严重持续性头痛，偏头痛样，对麻醉镇痛药无应答。'},
+    {id:7, s:'cns', n:'脑血管意外', e:'CVA', w:8, d:'新发脑血管意外（如脑梗死、脑出血），排除动脉硬化。'},
+    {id:8, s:'vas', n:'血管炎', e:'Vasculitis', w:8, d:'溃疡、坏疽、触痛手指结节、甲周梗死、裂片状出血或活检/造影证实。'},
+    {id:9, s:'msk', n:'关节炎', e:'Arthritis', w:4, d:'2 个或以上关节疼痛并伴炎性体征（压痛、肿胀或积液）。'},
+    {id:10,s:'msk', n:'肌炎', e:'Myositis', w:4, d:'近端肌痛/无力伴肌酸激酶/醛缩酶升高，或肌电图/活检证实。'},
+    {id:11,s:'renal',n:'管型尿', e:'Urinary casts', w:4, d:'出现颗粒管型或红细胞管型。'},
+    {id:12,s:'renal',n:'血尿', e:'Hematuria', w:4, d:'> 5 RBC/HPF，排除结石、感染或其他原因。'},
+    {id:13,s:'renal',n:'蛋白尿', e:'Proteinuria', w:4, d:'> 0.5 g/24h（允许新发、复发或持续存在的蛋白尿）。'},
+    {id:14,s:'renal',n:'脓尿', e:'Pyuria', w:4, d:'> 5 WBC/HPF，排除感染因素。'},
+    {id:15,s:'skin', n:'皮疹', e:'Rash', w:2, d:'新发或持续存在的炎症性皮疹。'},
+    {id:16,s:'skin', n:'脱发', e:'Alopecia', w:2, d:'新发或持续存在的斑片状或弥漫性脱发。'},
+    {id:17,s:'skin', n:'黏膜溃疡', e:'Mucosal ulcers', w:2, d:'新发或持续存在的口腔或鼻黏膜溃疡。'},
+    {id:18,s:'sero', n:'胸膜炎', e:'Pleurisy', w:2, d:'胸膜炎性胸痛伴胸膜摩擦音、积液或胸膜增厚。'},
+    {id:19,s:'sero', n:'心包炎', e:'Pericarditis', w:2, d:'心包痛、心包摩擦音或心包积液（心电图或超声证实）。'},
+    {id:20,s:'immu', n:'低补体血症', e:'Low complement', w:2, d:'CH50、C3 或 C4 低于正常参考值下限。'},
+    {id:21,s:'immu', n:'抗 dsDNA 抗体升高', e:'Increased DNA binding', w:2, d:'> 25%（Farr 法）或高于检测范围正常上限。'},
+    {id:22,s:'gen',  n:'发热', e:'Fever', w:1, d:'体温 > 38℃，排除感染因素。'},
+    {id:23,s:'hem',  n:'血小板减少', e:'Thrombocytopenia', w:1, d:'< 100 × 10⁹/L（排除药物所致）。'},
+    {id:24,s:'hem',  n:'白细胞减少', e:'Leukopenia', w:1, d:'< 3.0 × 10⁹/L（排除药物所致）。'}
+  ];
+  var LEVELS = [
+    {min:0, max:4,  name:'基本无活动', en:'Minimal / No Activity', c:'#16a34a', bg:'#e7f7ec', range:'0 – 4 分',
+     adv:'病情基本稳定。维持现有维持剂量治疗，定期随访（建议每 3–6 个月随访）。'},
+    {min:5, max:9,  name:'轻度活动', en:'Mild Activity', c:'#ca8a04', bg:'#fdf6dc', range:'5 – 9 分',
+     adv:'存在轻度疾病活动。评估受累器官，必要时适当调整羟氯喹或低剂量糖皮质激素。'},
+    {min:10,max:14, name:'中度活动', en:'Moderate Activity', c:'#ea580c', bg:'#fdeee4', range:'10 – 14 分',
+     adv:'疾病中度活动。需密切监测受累器官，积极调整免疫抑制剂或中等剂量激素治疗。'},
+    {min:15,max:105,name:'重度活动', en:'Severe Activity', c:'#dc2626', bg:'#fde8e8', range:'≥ 15 分',
+     adv:'疾病重度活动 / 危及器官功能。需立即住院或急诊评估，加强免疫抑制或激素冲击治疗。'}
+  ];
+  var MAX = 105;
+
+  /* ---------------- 存储（带降级） ---------------- */
+  var mem = {};
+  var store = {
+    get:function(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return k in mem?mem[k]:def}},
+    set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}
+  };
+  var K_DRAFT='sledai2k_draft', K_HIST='sledai2k_history';
+
+  /* ---------------- 状态 ---------------- */
+  var $ = function(id){return document.getElementById(id)};
+  var FIELDS = ['name','id','sex','age','date','doc','dx'];
+  var sel = {};
+  var draft = store.get(K_DRAFT, null);
+  if (draft && draft.sel) draft.sel.forEach(function(i){sel[i]=true});
+
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function levelOf(sc){for(var i=LEVELS.length-1;i>=0;i--){if(sc>=LEVELS[i].min)return i}return 0}
+  function score(){var t=0;ITEMS.forEach(function(it){if(sel[it.id])t+=it.w});return t}
+  function selectedItems(){return ITEMS.filter(function(it){return sel[it.id]})}
+  function patient(){var p={};FIELDS.forEach(function(f){p[f]=$('f_'+f).value.trim()});return p}
+  function saveDraft(){store.set(K_DRAFT,{sel:Object.keys(sel).filter(function(k){return sel[k]}).map(Number),p:patient()})}
+
+  /* ---------------- 渲染评估条目 ---------------- */
+  function renderSystems(){
+    var html='';
+    SYSTEMS.forEach(function(s){
+      var items=ITEMS.filter(function(it){return it.s===s.k});
+      html+='<div class="card" data-sys="'+s.k+'"><div class="card-h"><span class="t"><span class="ico">'+s.icon+'</span><span>'+s.name+
+        '<div class="sub">'+items.length+' 项 · 每项 '+items[0].w+' 分</div></span></span><span class="chip zero" id="sub_'+s.k+'">0 分</span></div>';
+      items.forEach(function(it){
+        html+='<button class="item'+(sel[it.id]?' on':'')+'" data-id="'+it.id+'" aria-pressed="'+(!!sel[it.id])+'">'+
+          '<div class="m"><div class="nm">'+it.id+'. '+it.n+'<span class="en">'+it.e+'</span></div><div class="ds">'+it.d+'</div></div>'+
+          '<div class="r"><span class="w w'+it.w+'">'+it.w+'分</span><span class="sw"></span></div></button>';
+      });
+      html+='</div>';
+    });
+    $('systems').innerHTML=html;
+  }
+
+  function update(){
+    var sc=score(), li=levelOf(sc), L=LEVELS[li], n=selectedItems().length;
+    $('sbNum').textContent=sc; $('sbNum').style.background=L.c;
+    $('sbLevel').textContent=L.name; $('sbLevel').style.color=L.c;
+    $('sbSub').textContent='已勾选 '+n+' 项 · 满分 '+MAX;
+    SYSTEMS.forEach(function(s){
+      var t=0,c=0;ITEMS.forEach(function(it){if(it.s===s.k&&sel[it.id]){t+=it.w;c++}});
+      var el=$('sub_'+s.k);el.textContent=c?('已选 '+c+' · '+t+' 分'):'0 分';el.className='chip'+(c?'':' zero');
+    });
+  }
+
+  $('systems').addEventListener('click',function(e){
+    var b=e.target.closest('.item');if(!b)return;
+    var id=+b.dataset.id;sel[id]=!sel[id];
+    b.classList.toggle('on',sel[id]);b.setAttribute('aria-pressed',sel[id]);
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+    update();saveDraft();
+  });
+
+  /* ---------------- 患者信息 ---------------- */
+  FIELDS.forEach(function(f){
+    var el=$('f_'+f);
+    if(draft&&draft.p&&draft.p[f])el.value=draft.p[f];
+    el.addEventListener('input',saveDraft);el.addEventListener('change',saveDraft);
+  });
+  if(!$('f_date').value)$('f_date').value=today();
+  $('patientToggle').addEventListener('click',function(){
+    $('patientCard').classList.toggle('collapsed');
+    $('patientForm').hidden=$('patientCard').classList.contains('collapsed');
+  });
+
+  /* ---------------- 结果 ---------------- */
+  var lastResult=null;
+  function buildResult(){
+    var sc=score(), li=levelOf(sc), L=LEVELS[li], its=selectedItems(), p=patient();
+    lastResult={sc:sc,li:li,its:its,p:p};
+    var R=52, C=2*Math.PI*R, frac=Math.min(sc/MAX,1);
+    // 刻度指针位置：四等分区段内线性
+    var seg=[[0,4],[5,9],[10,14],[15,30]], pos;
+    var s2=Math.min(sc,30);
+    for(var i=0;i<4;i++){if(s2<=seg[i][1]||i===3){var a=seg[i][0],b=seg[i][1];pos=(i+Math.min(1,(s2-a+0.5)/(b-a+1)))*25;break}}
+
+    var h='<div class="card res-top">';
+    if(p.name||p.id) h+='<div class="sub" style="margin-bottom:10px">'+esc([p.name,p.sex,p.age?p.age+'岁':'',p.id?'病历号 '+p.id:''].filter(Boolean).join(' · '))+'</div>';
+    h+='<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#efedf5" stroke-width="10"/>'+
+      '<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+L.c+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*Math.max(frac,0.001))+' '+C+'"/></svg>'+
+      '<div class="v"><b style="color:'+L.c+'">'+sc+'</b><span>/ '+MAX+' 分</span></div></div>';
+    h+='<div class="lvl" style="background:'+L.bg+';color:'+L.c+'">'+L.name+'</div><div class="lvl-en">'+L.en+' · SLEDAI-2000</div>';
+    h+='<div class="scale"><div class="pin" style="left:'+pos+'%"></div><div class="bars">'+
+      LEVELS.map(function(l,i){return '<div style="background:'+l.c+';opacity:'+(i===li?1:.28)+'"></div>'}).join('')+
+      '</div><div class="lbl">'+LEVELS.map(function(l){return '<span>'+l.range.replace(' 分','')+'</span>'}).join('')+'</div></div>';
+    h+='</div>';
+
+    h+='<div class="card sec"><h3>🩺 临床建议与监测策略</h3><div class="advice" style="background:'+L.bg+';color:#3a2a12">'+L.adv+'</div>';
+    var heavy=its.filter(function(it){return it.w===8});
+    var renal=its.filter(function(it){return it.s==='renal'});
+    if(heavy.length) h+='<div class="alert">⚠️ 存在 <b>'+heavy.map(function(i){return i.n}).join('、')+'</b>，提示神经精神狼疮/血管炎等重要器官受累，请优先评估并排除继发因素。</div>';
+    if(renal.length) h+='<div class="alert" style="background:#fdeee4;color:#9a3412">⚠️ 存在肾脏受累指标（'+renal.map(function(i){return i.n}).join('、')+'），建议完善尿蛋白定量、肾功能，必要时评估狼疮肾炎/肾活检。</div>';
+    h+='</div>';
+
+    h+='<div class="card sec"><h3>✅ 阳性项目 <span class="sub">（'+its.length+' 项）</span></h3>';
+    if(!its.length) h+='<div class="sub" style="padding:6px 0">未勾选任何项目</div>';
+    its.forEach(function(it){h+='<div class="pos"><span>'+it.n+' <span class="s">'+sysName(it.s)+'</span></span><span class="w w'+it.w+'">+'+it.w+'</span></div>'});
+    h+='</div>';
+
+    if(its.length){
+      h+='<div class="card sec"><h3>📊 各系统得分构成</h3>';
+      SYSTEMS.forEach(function(s){
+        var t=0;its.forEach(function(it){if(it.s===s.k)t+=it.w});
+        if(t) h+='<div class="sysbar"><span class="n">'+s.icon+' '+s.name+'</span><span class="tr"><i style="width:'+(t/sc*100)+'%"></i></span><span class="pt">'+t+'</span></div>';
+      });
+      h+='</div>';
+    }
+
+    h+='<div class="actions"><button class="btn" id="saveBtn">💾 保存记录</button><button class="btn ghost" id="copyBtn">📋 复制报告</button>'+
+       (navigator.share?'<button class="btn line" id="shareBtn">↗ 分享</button>':'')+
+       '<button class="btn line" id="newBtn"'+(navigator.share?'':' style="grid-column:1/-1"')+'>↺ 新的评估</button></div>';
+    h+='<p class="disc">评估日期：'+esc(p.date||today())+(p.doc?' · 评估人员：'+esc(p.doc):'')+'<br>本结果依据 SLEDAI-2000 评分表计算，仅供临床参考，不能替代医生判断。</p>';
+    $('sheetBody').innerHTML=h;
+
+    $('saveBtn').onclick=saveRecord;
+    $('copyBtn').onclick=function(){copy(reportText())};
+    if($('shareBtn'))$('shareBtn').onclick=function(){navigator.share({title:'SLEDAI-2000 评估报告',text:reportText()}).catch(function(){})};
+    $('newBtn').onclick=function(){closeSheet();resetAll(true)};
+  }
+  function sysName(k){for(var i=0;i<SYSTEMS.length;i++)if(SYSTEMS[i].k===k)return SYSTEMS[i].name;return ''}
+
+  function reportText(){
+    var r=lastResult,L=LEVELS[r.li],p=r.p,lines=['【SLEDAI-2000 狼疮疾病活动度评估报告】'];
+    if(p.name||p.sex||p.age)lines.push('患者：'+[p.name,p.sex,p.age?p.age+'岁':''].filter(Boolean).join(' / '));
+    if(p.id)lines.push('病历/卡号：'+p.id);
+    if(p.dx)lines.push('诊断依据：'+p.dx);
+    lines.push('评估日期：'+(p.date||today())+(p.doc?'　评估人员：'+p.doc:''));
+    lines.push('————————————');
+    lines.push('SLEDAI-2000 总分：'+r.sc+' 分（满分 '+MAX+'）');
+    lines.push('疾病活动度：'+L.name+'（'+L.range+'）');
+    lines.push('阳性项目（'+r.its.length+' 项）：');
+    if(!r.its.length)lines.push('  无');
+    r.its.forEach(function(it){lines.push('  · '+it.n+'（'+sysName(it.s)+'）+'+it.w)});
+    lines.push('临床建议：'+L.adv);
+    lines.push('————————————');
+    lines.push('注：结果仅供临床参考，不能替代医生判断。');
+    return lines.join('\n');
+  }
+
+  function copy(t){
+    var done=function(){toast('报告已复制到剪贴板')};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
+    function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done()}catch(e){toast('复制失败，请手动复制')}document.body.removeChild(ta)}
+  }
+
+  function saveRecord(){
+    var r=lastResult,h=store.get(K_HIST,[]);
+    h.push({ts:Date.now(),date:r.p.date||today(),p:r.p,sc:r.sc,li:r.li,ids:r.its.map(function(i){return i.id})});
+    store.set(K_HIST,h);toast('✅ 已保存到评估记录');
+    $('saveBtn').textContent='✓ 已保存';$('saveBtn').disabled=true;$('saveBtn').style.opacity=.6;
+  }
+
+  function openSheet(){buildResult();$('mask').classList.add('show');$('sheet').classList.add('show');$('sheetBody').scrollTop=0;document.body.classList.add('lock')}
+  function closeSheet(){$('mask').classList.remove('show');$('sheet').classList.remove('show');document.body.classList.remove('lock')}
+  $('resultBtn').onclick=openSheet;$('resultBtn2').onclick=openSheet;
+  $('mask').onclick=closeSheet;$('closeSheet').onclick=closeSheet;
+
+  function resetAll(keepPatient){
+    sel={};
+    if(!keepPatient){FIELDS.forEach(function(f){$('f_'+f).value=''});$('f_date').value=today()}
+    renderSystems();update();saveDraft();window.scrollTo({top:0,behavior:'smooth'});toast('已清空，可开始新的评估');
+  }
+  $('resetBtn').onclick=function(){if(confirm('确定清空所有勾选项和患者信息？'))resetAll(false)};
+
+  /* ---------------- 记录页 ---------------- */
+  function pkey(p){return (p.name||'未填写姓名')+(p.id?'（'+p.id+'）':'')}
+  function renderHistory(){
+    var h=store.get(K_HIST,[]).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts});
+    var keys=[];h.forEach(function(r){var k=pkey(r.p);if(keys.indexOf(k)<0)keys.push(k)});
+    var f=$('patientFilter'),cur=f.value;
+    f.innerHTML='<option value="">全部患者（'+h.length+' 条）</option>'+keys.map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');
+    if(cur&&keys.indexOf(cur)<0)cur='';
+    var list=cur?h.filter(function(r){return pkey(r.p)===cur}):h;
+    drawTrend(list);
+    $('trendCount').textContent=list.length?('共 '+list.length+' 次'):'';
+    if(!list.length){$('histList').innerHTML='<div class="empty"><div class="e">📭</div>暂无评估记录<br>完成评估后点击「保存记录」即可在此查看</div>';return}
+    $('histList').innerHTML=list.slice().reverse().map(function(r){
+      var L=LEVELS[r.li],names=r.ids.map(function(id){return ITEMS[id-1].n});
+      return '<div class="hrow"><div class="hnum" style="background:'+L.c+'">'+r.sc+'</div><div class="hm"><div class="a">'+esc(pkey(r.p))+
+        ' <span style="color:'+L.c+';font-size:13px">'+L.name+'</span></div><div class="b">'+esc(r.date)+' · '+(names.length?esc(names.join('、')):'无阳性项目')+
+        '</div></div><button class="x" data-del="'+r.ts+'" title="删除">🗑</button></div>';
+    }).join('');
+  }
+  function drawTrend(list){
+    var pts=list.slice(-12);
+    if(pts.length<1){$('trend').innerHTML='<div class="empty" style="padding:20px">保存 2 次以上评估后显示趋势曲线</div>';return}
+    var W=340,H=170,l=28,r=10,t=10,b=26,ymax=Math.max(20,Math.ceil((Math.max.apply(null,pts.map(function(p){return p.sc}))+3)/5)*5);
+    var y=function(v){return t+(H-t-b)*(1-v/ymax)},x=function(i){return pts.length===1?(l+W-r)/2:l+(W-l-r)*i/(pts.length-1)};
+    var s='<svg viewBox="0 0 '+W+' '+H+'">';
+    var bands=[[0,4.5],[4.5,9.5],[9.5,14.5],[14.5,ymax]];
+    bands.forEach(function(bd,i){s+='<rect x="'+l+'" y="'+y(bd[1])+'" width="'+(W-l-r)+'" height="'+(y(bd[0])-y(bd[1]))+'" fill="'+LEVELS[i].c+'" opacity=".09"/>'});
+    [0,5,10,15].concat(ymax>20?[ymax]:[20]).forEach(function(v){s+='<text x="'+(l-5)+'" y="'+(y(v)+4)+'" font-size="10" fill="#a19eb3" text-anchor="end">'+v+'</text>'});
+    if(pts.length>1)s+='<polyline fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map(function(p,i){return x(i)+','+y(p.sc)}).join(' ')+'"/>';
+    pts.forEach(function(p,i){
+      s+='<circle cx="'+x(i)+'" cy="'+y(p.sc)+'" r="5" fill="#fff" stroke="'+LEVELS[p.li].c+'" stroke-width="3"/>';
+      s+='<text x="'+x(i)+'" y="'+(y(p.sc)-9)+'" font-size="11" font-weight="700" fill="'+LEVELS[p.li].c+'" text-anchor="middle">'+p.sc+'</text>';
+      if(pts.length<=6||i%2===0||i===pts.length-1)s+='<text x="'+x(i)+'" y="'+(H-8)+'" font-size="10" fill="#a19eb3" text-anchor="middle">'+p.date.slice(5)+'</text>';
+    });
+    $('trend').innerHTML=s+'</svg>';
+  }
+  $('patientFilter').onchange=renderHistory;
+  $('histList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-del]');if(!b)return;
+    if(!confirm('删除这条评估记录？'))return;
+    store.set(K_HIST,store.get(K_HIST,[]).filter(function(r){return String(r.ts)!==b.dataset.del}));renderHistory();
+  });
+  $('clearHist').onclick=function(){if(confirm('确定清空全部评估记录？此操作不可恢复。')){store.set(K_HIST,[]);renderHistory()}};
+
+  /* ---------------- 说明页分级表 ---------------- */
+  $('lvTable').innerHTML=LEVELS.map(function(L){return '<tr><td style="white-space:nowrap"><span class="dot" style="background:'+L.c+'"></span><b style="color:'+L.c+'">'+L.name+'</b><div class="sub" style="padding-left:15px">'+L.range+'</div></td><td>'+L.adv+'</td></tr>'}).join('');
+
+  /* ---------------- 导航 ---------------- */
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      var v=t.dataset.view;
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===t)});
+      ['assess','history','guide'].forEach(function(k){$('view-'+k).hidden=(k!==v)});
+      $('scorebar').hidden=(v!=='assess');
+      $('app').style.paddingBottom=v==='assess'?'':'calc(76px + env(safe-area-inset-bottom))';
+      if(v==='history')renderHistory();
+      window.scrollTo(0,0);
+    });
+  });
+
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},1600)}
+
+  renderSystems();update();
+})();
+</script>
+</body>
+</html>
