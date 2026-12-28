@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="狼疮评估">
+<link rel="manifest" href="/manifest.json">
 <title>SLEDAI-2000 狼疮活动度评估</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236d28d9'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white'%3E🦋%3C/text%3E%3C/svg%3E">
 <style>
@@ -25,8 +26,12 @@
   input,select{font:inherit;color:var(--tx)}
   [hidden]{display:none!important}
 
+  .gnav{position:sticky;top:0;z-index:30;background:rgba(36,16,74,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(6px + env(safe-area-inset-top)) 8px 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .gnav a{display:flex;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:9px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.75);text-decoration:none;white-space:nowrap}
+  .gnav a.on{background:#fff;color:var(--p);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
   /* header */
-  .hero{background:linear-gradient(135deg,#5b21b6 0%,#7c3aed 55%,#a78bfa 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 54px;position:relative;overflow:hidden}
+  .hero{background:linear-gradient(135deg,#5b21b6 0%,#7c3aed 55%,#a78bfa 100%);color:#fff;padding:16px 18px 54px;position:relative;overflow:hidden}
   .hero:after{content:"";position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
   .hero h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px}
   .hero p{margin:4px 0 0;font-size:13px;opacity:.85}
@@ -160,6 +165,12 @@
 </head>
 <body>
 <div class="app" id="app">
+  <nav class="gnav" aria-label="量表切换">
+    <a data-slug="">🏠 总入口</a>
+    <a class="on" data-slug="sledai">🦋 SLEDAI</a>
+    <a data-slug="das28">✋ DAS28</a>
+    <a data-slug="sjogren">💧 干燥</a>
+  </nav>
 
   <!-- ============ 评估页 ============ -->
   <section id="view-assess">
@@ -582,6 +593,13 @@
   function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},1600)}
 
   renderSystems();update();
+  var gBase=(location.protocol==='file:')?'https://utyeudjgeusjd1.github.io':'';
+  document.querySelectorAll('.gnav a[data-slug]').forEach(function(a){
+    var s=a.getAttribute('data-slug'), u=gBase+(s?'/'+s+'/':'/');
+    a.setAttribute('href',u);
+    a.onclick=function(e){if(window.navigator.standalone){e.preventDefault();location.href=u}};
+  });
+  if(location.hash==='#history'){var ht=document.querySelector('.tab[data-view="history"]');if(ht)ht.click()}
 })();
 </script>
 </body>
