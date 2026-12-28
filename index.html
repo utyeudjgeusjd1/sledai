@@ -26,8 +26,8 @@
   input,select{font:inherit;color:var(--tx)}
   [hidden]{display:none!important}
 
-  .gnav{position:sticky;top:0;z-index:30;background:rgba(36,16,74,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(6px + env(safe-area-inset-top)) 8px 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .gnav a{display:flex;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:9px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.75);text-decoration:none;white-space:nowrap}
+  .gnav{position:sticky;top:0;z-index:30;background:rgba(36,16,74,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(6px + env(safe-area-inset-top)) 6px 6px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .gnav a{display:flex;align-items:center;justify-content:center;gap:2px;padding:7px 1px;border-radius:8px;font-size:12px;font-weight:600;color:rgba(255,255,255,.75);text-decoration:none;white-space:nowrap}
   .gnav a.on{background:#fff;color:var(--p);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 
   /* header */
@@ -166,10 +166,11 @@
 <body>
 <div class="app" id="app">
   <nav class="gnav" aria-label="量表切换">
-    <a data-slug="">🏠 总入口</a>
-    <a class="on" data-slug="sledai">🦋 SLEDAI</a>
-    <a data-slug="das28">✋ DAS28</a>
+    <a data-slug="">🏠 总览</a>
+    <a class="on" data-slug="sledai">🦋 狼疮</a>
+    <a data-slug="das28">✋ 类风湿</a>
     <a data-slug="sjogren">💧 干燥</a>
+    <a data-slug="asdas">🦴 强直</a>
   </nav>
 
   <!-- ============ 评估页 ============ -->
